@@ -27,16 +27,30 @@ function gdroundlang() {
 
         ],
         npcs : [
-            {id: 'witch', x: 20, y: 22, intro: '', pass: [''], fail: [''], row: 0, width: 24, height: 24, frame: 0, frameTimer: 0 },
-            {id: 'golem', x: 125, y: 22, intro: '', pass: [''], fail: [''], row: 2, width: 24, height: 24, frame: 0, frameTimer: 0 },
-            {id: 'turtle', x: 270, y: 22, intro: '', pass: [''], fail: [''], row: 4, width: 24, height: 24, frame: 0, frameTimer: 0 }
+            {id: 'witch', x: 20, y: 22, intro: [
+                ["I was here before this cave had a name!", "Ready for a question with a little potion in it?"],
+                ["Careful, that cauldron isn't soup.", "Answer my riddle before something crawls out."],
+                ["The bats say you're clever.", "Personally, I'd like some proof."]
+            ], pass: [''], fail: [''], row: 0, width: 24, height: 24, frame: 0, frameTimer: 0 },
+            {id: 'golem', x: 125, y: 22, intro:  [
+                ["I've guarded this passage for a thousand years.", "Give me something worth thinking about."],
+                ["Muscles won't move this mountain.", "Let's see what your mind can do."],
+                ["Another tiny visitor.", "Perhaps you carry a large answer?"]
+            ], pass: [''], fail: [''], row: 2, width: 24, height: 24, frame: 0, frameTimer: 0 },
+            {id: 'turtle', x: 270, y: 22, intro:  [
+                ["You're in quite a hurry.", "Let's see if your thoughts can keep up."],
+                ["I learned this riddle three hundred years ago.", "Don't worry, you won't need that long."],
+                ["Come closer. My hearing isn't what it was.", "My questions, however, are excellent."]
+            ], pass: [''], fail: [''], row: 4, width: 24, height: 24, frame: 0, frameTimer: 0 }
         ],
         keys: {},
         activeMsger: {
-            isVisible: true,
-            isWritingAreaVisible: true,
+            isVisible: false,
+            isWritingAreaVisible: false,
             placeholderText: "answer me?",
             text: null,
+            answer: '',
+            correct: 'test answer',
             CTAs: [
             ] // have dict shaped buttons
         },
@@ -80,10 +94,6 @@ function gdroundlang() {
             window.addEventListener("keyup", (e) => {
                 this.keys[e.key.toLowerCase()] = false;
             })
-
-            this.activeMsger.CTAs = [
-                { label: 'submit', action: () => this.log("we're finally here!") }
-            ]
             this.gameLoop()
         },
         gameLoop() {
@@ -97,12 +107,12 @@ function gdroundlang() {
 
 
             // vertical movement
-            if (this.keys["w"]) { 
+            if (this.keys["w"] && !this.activeMsger.isVisible) { 
                 this.player.y -= this.player.speed;
                 this.player.dirRow = 2; 
                 this.player.moving = true
             }
-            if (this.keys["s"]) {
+            if (this.keys["s"] && !this.activeMsger.isVisible) {
                 this.player.y += this.player.speed;
                 this.player.dirRow = 0; 
                 this.player.moving = true
@@ -111,19 +121,18 @@ function gdroundlang() {
             if (hitY) {
                 this.player.y = oldY
                 this.log('bumped ' + (hitY.id || hitY.ref) + ' @ ' + Math.round(this.player.x) + ',' + Math.round(this.player.y))
-                if (hitY.id) {
-                    this.activeMsger.text = hitY.intro
-                    this.activeMsger.isVisible = true
+                if (hitY.id && !this.activeMsger.isVisible && !(hitY.cooldownUntil > Date.now())) {
+                    this.startRiddle(hitY)
                 }
             }
             let oldX = this.player.x;
             // horizontal movement
-            if (this.keys["a"]) {
+            if (this.keys["a"] && !this.activeMsger.isVisible) {
                 this.player.x -= this.player.speed;
                 this.player.dirRow = 3
                 this.player.moving = true
             }
-            if (this.keys["d"]) {
+            if (this.keys["d"] && !this.activeMsger.isVisible) {
                 this.player.x += this.player.speed;
                 this.player.dirRow = 1;
                 this.player.moving = true
@@ -132,6 +141,9 @@ function gdroundlang() {
             if (hitX) {
                 this.player.x = oldX
                 this.log('bumped ' + (hitX.id || hitX.ref) + ' @ ' + Math.round(this.player.x) + ',' + Math.round(this.player.y))
+                if (hitX.id && !this.activeMsger.isVisible && !(hitX.cooldownUntil > Date.now())) {
+                    this.startRiddle(hitX)
+                }
             }
 
             if (this.keys["x"]) {
@@ -220,12 +232,102 @@ function gdroundlang() {
             this.$refs.loglist.scrollTop = this.$refs.loglist.scrollHeight
         })
         },
-
-        getQuestion (character, prev) {
-            return
+        async fetchRiddle(npcId, tag) {
+            const r = await fetch('https://gdroundlang-api.shreykumar-me.workers.dev/riddle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({npc: npcId, tag})
+            })
+            if (!r.ok) throw new Error('riddle ' + r.status)
+            return r.json()
         },
-        startRiddle (id, prev) {
+        getQuestion (character, prev) {
+            const words = this.keywords[character.id]
+            const word = words[Math.floor(Math.random() * words.length)]
+            return this.fetchRiddle(character.id, word) // {question, answer}
+        },
+        confetti() {
+            const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93']
+            for (let i = 0; i < 60; i++) {
+                const p = document.createElement('div')
+                p.style.cssText = 'position:fixed;top:0;pointer-events:none;z-index:9999;width:8px;height:12px;background:' + colors[i % colors.length] + ';left:' + (Math.random() * 100) + 'vw'
+                document.body.appendChild(p)
+                const drift = (Math.random() - 0.5) * 200
+                p.animate([
+                    { transform: 'translate(0,-20px) rotate(0deg)', opacity: 1 },
+                    { transform: 'translate(' + drift + 'px,100vh) rotate(' + (Math.random() * 720) + 'deg)', opacity: 0.8 }
+                ], { duration: 1500 + Math.random() * 1500, easing: 'ease-in' }).onfinish = () => p.remove()
+            }
+        },
+        endDialog (npc) {
+            const m = this.activeMsger
+            m.isVisible = false
+            m.isWritingAreaVisible = false
+            m.CTAs = []
+            m.text = null
+            m.answer = ''
+            m.correct = '' // empties the correct answer filling
+            npc.cooldownUntil = Date.now() + 5000
+        },
+        startRiddle (hit, prev) {
+            const intros = hit.intro
+            this.activeMsger.lines = intros[Math.floor(Math.random() * intros.length)]
+            this.activeMsger.lineIndex = 0
+            this.activeMsger.text = this.activeMsger.lines[0]
+            this.activeMsger.isVisible = true
 
+            
+            this.activeMsger.CTAs = [
+                { label: 'continue', action: () => {
+                    const m = this.activeMsger
+                    if (m.lineIndex < m.lines.length - 1) {
+                        m.lineIndex++
+                        m.text = m.lines[m.lineIndex]
+                    }
+                    if (m.lineIndex === m.lines.length - 1) {
+                        m.CTAs = [
+                            {
+                                label: "let's go",
+                                action: async () => {
+                                    const m = this.activeMsger
+                                    const riddle = await this.getQuestion(hit)
+                                    m.text = riddle.question
+                                    m.correct = riddle.answer
+                                    m.answer= ''
+                                    m.isWritingAreaVisible = true
+                                    m.CTAs = [{
+                                        label: 'Submit',
+                                        action: async () => {
+                                            if (!m.answer.trim()) return
+                                            const typed = m.answer
+                                            const question = m.text
+                                            m.CTAs = []
+                                            m.text = 'Hmm...'
+                                            let ok
+                                            try {
+                                                const r = await fetch('https://gdroundlang-api.shreykumar-me.workers.dev/judge', {
+                                                    method: 'POST',
+                                                    headers: { 'Content-Type': 'application/json' },
+                                                    body: JSON.stringify({ question, correct: m.correct, given: typed })
+                                                })
+                                                if (!r.ok) throw new Error('judge ' + r.status)
+                                                ok = (await r.json()).correct === true
+                                            } catch (e) {
+                                                ok = typed.trim().toLowerCase() === m.correct.trim().toLowerCase()
+                                            }
+                                            this.log(ok ? 'passed' : 'failed')
+                                            if (ok) this.confetti()
+                                            m.isWritingAreaVisible = false
+                                            m.text = ok ? 'Correct!' : 'Wrong!'
+                                            m.CTAs = [{ label: 'leave', action: () => this.endDialog(hit) }]                         
+                                        }
+                                    }]
+                                }
+                            }
+                        ]
+                    }
+                } }
+            ]
         }
     }
 }

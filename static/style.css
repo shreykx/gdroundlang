@@ -213,6 +213,7 @@ button {
     border-radius: 5px;
     transition: all;
     transition-duration: 80ms;
+    outline: none;
 }
 .msger-cta-btn:active {
     transform: scale(0.9);

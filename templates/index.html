@@ -50,10 +50,10 @@
             <canvas id="game-canvas" x-ref="game">
 
             </canvas>
-            <div x-show="activeMsger.isVisible" style="position: absolute; bottom: 0px; left: 0px; background-color: wheat; height: 190px; width: 100%; border: 5px solid orange;">
-                <p style="text-transform: uppercase; font-weight: 700; font-size: 20px; padding: 0px 10px;">how are you doing mister? i'm a witch this is exactly how it looks lol</p>
+            <div x-show="activeMsger.isVisible" style="position: absolute; bottom: 0px; left: 0px; background-color: wheat; width: 100%; border: 5px solid orange;" :style="{ height: activeMsger.isWritingAreaVisible ? '190px' : '120px' }">
+                <p style="text-transform: uppercase; font-weight: 700; font-size: 20px; padding: 0px 10px;" x-text="activeMsger?.text ?? ''"></p>
                 <div x-show="activeMsger.isWritingAreaVisible" style="padding-inline: 10px;">
-                    <input type="text" name="" id="" style="width: 92%; background-color: white; outline: none; text-align: end; padding: 10px 20px; font-size: 16px; border-bottom: 4px solid brown; border-top: 0; border-left: 0; border-right: 0;" :placeholder="activeMsger.placeholderText">
+                    <input type="text" name="" id="" x-model="activeMsger.answer" style="width: 92%; background-color: white; outline: none; text-align: end; padding: 10px 20px; font-size: 16px; border-bottom: 4px solid brown; border-top: 0; border-left: 0; border-right: 0;" :placeholder="activeMsger.placeholderText">
                 </div>
                 <div style="display: flex; flex-direction: row; justify-content: end; padding: 5px 10px; background-color: transparent; gap: 5px">
                     <template x-for="cta in activeMsger.CTAs">
