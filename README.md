@@ -17,7 +17,25 @@ these are the steps explaining how it works when a player tries to move:
 * it calculates the accurate next x,y coordinate position to place the animated sprite, as well as the suited frame animation to make it seem as if the player's actually moving whenever the user hits a (w/a/s/d) key.
 * every frame update, the system checks for collision using x-y bounds that we gave to the player, the walls (at the boundary) as well as the npcs. whenever there is, an if-statement is triggered depending on whether the player hit it from x/y direction.
 * on a hit condition match, it checks for 'id', which only each of the npcs have. if there is no id, the collision is ignored and only forces the player to not move further, else it triggers a whole new block which freezes player movement and starts the riddle. it sends a generation request to a hosted worker, which in-turn calls the groq api to generate a pair of question and answer! after the player submits their own answer, there is a similarity match request between the expected result and actual entry.
-* finally, the whole function wraps up and it unbounds player movement to let it freely interact with another npc again!
+* finally, the whole function wraps up and it unbounds player movement to let it freely interact with another npc again
+
+<img width="1316" height="677" alt="image" src="https://github.com/user-attachments/assets/799ec058-6e1d-4dda-8fc6-ba4cae6bce9f" />
+
+
+**how to set it up yourself?**
+
+* git clone https://github.com/shreykx/gdroundlang && cd gdroundlang
+* python -m http.server 8000
+* open http://localhost:8000 and start the game!
+
+**to run the worker:**
+
+* cd worker
+* get your free api key at [groq console](console.groq.com)
+* npx wrangler secret put GROQ_API_KEY and paste it
+* set ALLOWED_ORIGINS in wrangler toml to your site URL
+* npx wrangler deploy
+* replace the original worker in static js files.
 
 **ai declaration**
 
