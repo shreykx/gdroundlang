@@ -1,8 +1,8 @@
-<img width="1280" height="320" alt="gdroundlang-banner-transparent" src="https://github.com/user-attachments/assets/f875bee8-3814-40d1-a3db-0fa2242ffc9c" />
+[<img width="1280" height="320" alt="gdroundlang-banner-transparent" src="https://github.com/user-attachments/assets/f875bee8-3814-40d1-a3db-0fa2242ffc9c" />](https://gdroundlang.vercel.app/)
 
-**what is gdroundlang?**
+**what is [gdroundlang](https://gdroundlang.vercel.app/)?**
 
-gdroundlang is a web based game project, made using vanilla HTML canvas,CSS,JS (helped with alpine.js). in essence, there's a player that you can control to move around the playable area and interact with the three different NPCs that i've kept. each one asks you one question for a single interaction to be completed, either you pass or fail the test depends on whether you answered their riddle correctly. each riddle is generated on-the-go using the groq api, and checked with the same. to ensure riddles stay different over many iterations, i've kept a corpus of hardcoded tags that are randomly chosen and used to generate questions. the interesting part is you don't need to type the character to character answer, it could be something totally else and still make sense! 
+gdroundlang is a web based game project, made using vanilla HTML canvas,CSS,JS (helped with alpine.js). in essence, there's a player that you can control to move around the playable area and interact with the three different NPCs that i've kept. each one asks you one question for a single interaction to be completed, either you pass or fail the test depends on whether you answered their riddle correctly. each riddle is generated on-the-go using the groq api, and checked with the same. to ensure riddles stay different over many iterations, i've kept a corpus of hardcoded tags that are randomly chosen and used to generate questions. the interesting part is you don't need to type the character to character answer, it could be something totally else and still make sense! [try it here](https://gdroundlang.vercel.app/)
 
 **tech stack**
 
