@@ -3,6 +3,11 @@ function gdroundlang() {
         logs: [
             'loaded gameplay'
         ],
+        started: false,
+        over: false,
+        score: 0,
+        timeLeft: 30,
+        timerId: null,
         canvas: null,
         ctx: null,
         player : {
@@ -96,12 +101,38 @@ function gdroundlang() {
             })
             this.gameLoop()
         },
+        startGame() {
+            if (this.started) return
+            this.started = true
+            this.over = false
+            this.score = 0
+            this.timeLeft = 30
+            this.log("game started")
+            this.timerId = setInterval(() => {
+                this.timeLeft--
+                if (this.timeLeft <= 0) this.endGame()
+            }, 1000)
+        },
+        endGame() {
+            // clear old timeId
+            clearInterval(this.timerId)
+            this.started = false
+            this.over = true
+            // game's over
+            const m = this.activeMsger
+            m.isVisible = false
+            m.isWritingAreaVisible = false
+            m.CTAs = []
+            m.text = null
+            this.log("Time's up! Your final score: " + this.score) // showing players' final score
+        },
         gameLoop() {
             this.update();
             this.draw()
             requestAnimationFrame(() => this.gameLoop())
         },
         update () {
+            if (this.keys['button_a'] && !this.started) this.startGame()
             this.player.moving = false
             let oldY = this.player.y;
 
@@ -270,6 +301,7 @@ function gdroundlang() {
             npc.cooldownUntil = Date.now() + 5000
         },
         startRiddle (hit, prev) {
+            if (!this.started) return // returns if start is not toggled yet!
             const intros = hit.intro
             this.activeMsger.lines = intros[Math.floor(Math.random() * intros.length)]
             this.activeMsger.lineIndex = 0
@@ -316,7 +348,8 @@ function gdroundlang() {
                                                 ok = typed.trim().toLowerCase() === m.correct.trim().toLowerCase()
                                             }
                                             this.log(ok ? 'passed' : 'failed')
-                                            if (ok) this.confetti()
+                                            if (ok) this.score++ // increase score by 1
+                                            if (ok) this.confetti() // then confetti
                                             m.isWritingAreaVisible = false
                                             m.text = ok ? 'Correct!' : 'Wrong!'
                                             m.CTAs = [{ label: 'leave', action: () => this.endDialog(hit) }]                         

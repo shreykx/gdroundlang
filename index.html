@@ -10,6 +10,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body x-data="gdroundlang()" x-init="init()">
+    <div id="scaler">
     <nav style="display: flex; flex-direction: row; justify-content: space-between; padding: 0px 10px; align-items: center;">
         <a href="https://github.com/shreykx/gdroundlang" target="_blank">
         <div style="display: flex; flex-direction: row; gap: 6px;" id="navigation-heading-holder">
@@ -19,7 +20,7 @@
         </a>
         <div class="">
             <div class="hex-border">
-                <button id="help" type="button" style="font-size: 20px;">HELP</button>
+                <button id="help" x-show="false" type="button" style="font-size: 20px;">HELP</button>
             </div>
         </div>
     </nav>
@@ -45,11 +46,20 @@
                 
             </div>
     </div>
+    
+    <div style="color:white; text-align:center; font-size:20px;">
+        score: <span x-text="score"></span> time: <span x-text="Math.floor(timeLeft/60) + ':' + String(timeLeft % 60).padStart(2,'0')"></span>
+        <span x-show="over"> | GAME OVER</span>
+    </div>
     <div id="canvas-holder" style="max-height: max-content;">
         <div style="position: relative; display: inline-block;">
             <canvas id="game-canvas" x-ref="game">
 
             </canvas>
+            <div x-show="!started" style="background-color: white;">
+                <h3 x-show="over" style="margin:0;">Time's up! Final score: <span x-text="score"></span></h3>
+                <button type="button" class="msger-cta-btn" @click="startGame()" x-text="over ? 'Play again' : 'Start game'"></button>
+            </div>
             <div x-show="activeMsger.isVisible" style="position: absolute; bottom: 0px; left: 0px; background-color: wheat; width: 100%; border: 5px solid orange;" :style="{ height: activeMsger.isWritingAreaVisible ? '190px' : '120px' }">
                 <p style="text-transform: uppercase; font-weight: 700; font-size: 20px; padding: 0px 10px;" x-text="activeMsger?.text ?? ''"></p>
                 <div x-show="activeMsger.isWritingAreaVisible" style="padding-inline: 10px;">
@@ -83,10 +93,11 @@
     </div>
     <div style="color: white; width: 33%">
         <ul style="list-style-type:circle;" id="imp-links">
-            <li><a>How does it work?</a></li>
+            <li><a href="https://github.com/shreykx/gdroundlang">How does it work?</a></li>
         </ul>
     </div>
     </div>
     <div class="grain" style="scale: 1.2;"></div>
+    </div>
 </body>
 </html>
